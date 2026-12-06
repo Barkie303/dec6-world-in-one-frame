@@ -1,13 +1,17 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const src = path.join(process.cwd(), "entry.png");
+const hereDir = path.dirname(fileURLToPath(import.meta.url));
+const src = path.join(hereDir, "entry.png");
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 const dest = path.join(outDir, "entry.png");
 
 fs.mkdirSync(outDir, { recursive: true });
-fs.copyFileSync(src, dest);
+const pngBytes = fs.readFileSync(src);
+fs.writeFileSync(dest, pngBytes, { mode: 0o644 });
 
+fs.chmodSync(dest, 0o644);
 const buf = fs.readFileSync(dest);
 const size = buf.length;
 const width = buf.readUInt32BE(16);
